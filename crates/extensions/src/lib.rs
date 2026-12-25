@@ -9,6 +9,7 @@ pub use wasm_metadata::Metadata;
 
 pub use nero_keyvalue_ttl as keyvalue_ttl;
 pub use nero_portal as portal;
+pub use nero_wasi_keyvalue as keyvalue;
 
 use anyhow::Result;
 

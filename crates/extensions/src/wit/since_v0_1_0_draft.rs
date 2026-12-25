@@ -73,8 +73,11 @@ pub(crate) fn linker(engine: &Engine, ctx: &ExtensionCtx) -> Result<Linker<WasmS
     wasmtime_wasi::p3::add_to_linker(&mut linker)?;
     wasmtime_wasi_http::p3::add_to_linker(&mut linker)?;
     nero_wasi_logging::add_to_linker(&mut linker)?;
-    if ctx.keyvalue.is_some() {
+    if ctx.keyvalue_ttl.is_some() {
         nero_keyvalue_ttl::add_to_linker(&mut linker)?;
+    }
+    if ctx.keyvalue.is_some() {
+        nero_wasi_keyvalue::add_to_linker(&mut linker)?;
     }
     if ctx.portal.is_some() {
         nero_portal::add_to_linker(&mut linker)?;
@@ -325,7 +328,9 @@ impl TryFromWithStore<MediaResource> for crate::types::MediaResource {
             MediaResource::HttpRequest(resource) => {
                 let host_request: HostRequest = resource.try_into_with_store(store).await?;
                 let (req, _options) = store
-                    .with(|mut store| host_request.into_http(&mut store, std::future::ready(Ok(()))))
+                    .with(|mut store| {
+                        host_request.into_http(&mut store, std::future::ready(Ok(())))
+                    })
                     .map_err(|e| anyhow::anyhow!("Failed to convert HTTP request: {e:?}"))?;
                 let (parts, body) = req.into_parts();
                 let bytes = body.collect().await?.to_bytes();

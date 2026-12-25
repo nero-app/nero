@@ -3,6 +3,7 @@ use std::sync::Arc;
 use anyhow::{Result, anyhow};
 use nero_keyvalue_ttl::{KeyValueTTL, KeyValueTTLCtx, KeyValueTTLView};
 use nero_portal::{Portal, PortalCtx, PortalView};
+use nero_wasi_keyvalue::{KeyValue, KeyValueCtx, KeyValueView};
 use semver::Version;
 use wasm_metadata::Metadata;
 use wasmtime::{Store, StoreLimits, StoreLimitsBuilder, component::Component};
@@ -20,7 +21,8 @@ use crate::{
 
 #[derive(Default)]
 pub(crate) struct ExtensionCtx {
-    pub(crate) keyvalue: Option<KeyValueTTLCtx>,
+    pub(crate) keyvalue_ttl: Option<KeyValueTTLCtx>,
+    pub(crate) keyvalue: Option<KeyValueCtx>,
     pub(crate) portal: Option<PortalCtx>,
     pub(crate) max_memory_bytes: Option<usize>,
 }
@@ -72,10 +74,21 @@ impl KeyValueTTLView for WasmState {
     fn keyvalue_ttl(&mut self) -> KeyValueTTL<'_> {
         let ctx = self
             .extension_ctx
+            .keyvalue_ttl
+            .as_ref()
+            .expect("keyvalue-ttl imports are linked only when a store is configured");
+        KeyValueTTL::new(ctx, &mut self.table)
+    }
+}
+
+impl KeyValueView for WasmState {
+    fn keyvalue(&mut self) -> KeyValue<'_> {
+        let ctx = self
+            .extension_ctx
             .keyvalue
             .as_ref()
-            .expect("keyvalue imports are linked only when a store is configured");
-        KeyValueTTL::new(ctx, &mut self.table)
+            .expect("wasi:keyvalue imports are linked only when a store is configured");
+        KeyValue::new(ctx, &mut self.table)
     }
 }
 

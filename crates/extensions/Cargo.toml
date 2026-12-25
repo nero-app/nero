@@ -11,6 +11,7 @@ magnet-uri = "0.2.1"
 semver = "1.0.27"
 nero-keyvalue-ttl = { path = "../keyvalue-ttl" }
 nero-portal = { path = "../portal" }
+nero-wasi-keyvalue = { path = "../wasi-keyvalue" }
 nero-wasi-logging = { path = "../wasi-logging" }
 tracing = { workspace = true }
 wasm-metadata = { workspace = true }

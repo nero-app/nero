@@ -3,8 +3,9 @@ use wasmtime::{Engine, component::Component};
 
 use std::sync::Arc;
 
-use nero_keyvalue_ttl::{KeyValueTTLCtx, Store};
+use nero_keyvalue_ttl::{KeyValueTTLCtx, Store as KeyValueTTLStore};
 use nero_portal::{CallbackTransport, Interaction, Opener, PortalCtx};
+use nero_wasi_keyvalue::{KeyValueCtx, Store as KeyValueStore};
 
 use crate::extension::{ExtensionCtx, WasmExtension};
 
@@ -14,8 +15,13 @@ pub struct ExtensionOptions {
 }
 
 impl ExtensionOptions {
-    pub fn with_keyvalue(mut self, store: Arc<dyn Store>) -> Self {
-        self.ctx.keyvalue = Some(KeyValueTTLCtx::new(store));
+    pub fn with_keyvalue_ttl(mut self, store: Arc<dyn KeyValueTTLStore>) -> Self {
+        self.ctx.keyvalue_ttl = Some(KeyValueTTLCtx::new(store));
+        self
+    }
+
+    pub fn with_keyvalue(mut self, store: Arc<dyn KeyValueStore>) -> Self {
+        self.ctx.keyvalue = Some(KeyValueCtx::new(store));
         self
     }
 
@@ -108,6 +114,7 @@ impl WasmHost {
         options: ExtensionOptions,
     ) -> anyhow::Result<WasmExtension> {
         tracing::debug!(
+            keyvalue_ttl = options.ctx.keyvalue_ttl.is_some(),
             keyvalue = options.ctx.keyvalue.is_some(),
             portal = options.ctx.portal.is_some(),
             "loading extension"
